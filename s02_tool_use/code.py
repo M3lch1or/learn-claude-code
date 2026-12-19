@@ -100,6 +100,7 @@ def run_write(path: str, content: str) -> str:
         file_path = safe_path(path)
         file_path.parent.mkdir(parents=True, exist_ok=True)
         file_path.write_text(content, encoding="utf-8")
+        # 统计的是字符数
         return f"Wrote {len(content)} bytes to {path}"
     except Exception as e:
         return f"Error: {e}"
@@ -199,6 +200,7 @@ if __name__ == "__main__":
         if query.strip().lower() in ("q", "exit", ""):
             break
         history.append({"role": "user", "content": query})
+        # 对应一次用户提问
         agent_loop(history)
         for block in history[-1]["content"]:
             if getattr(block, "type", None) == "text":

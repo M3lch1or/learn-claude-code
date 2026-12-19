@@ -53,6 +53,10 @@ if os.getenv("ANTHROPIC_BASE_URL"):
 client = Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"))
 MODEL = os.environ["MODEL_ID"]
 
+# 相邻字符串字面量隐式拼接（implicit string literal concatenation）, 主要是为了控制单行长度、保持可读性
+# "Windows: the bash tool runs through cmd.exe; use cmd.exe syntax, not Unix "
+# "Bash or PowerShell syntax"
+# = "Windows: the bash tool runs through cmd.exe; use cmd.exe syntax, not Unix Bash or PowerShell syntax"
 ENVIRONMENT_PROMPT = (
     "Windows: the bash tool runs through cmd.exe; use cmd.exe syntax, not Unix "
     "Bash or PowerShell syntax"
@@ -135,6 +139,13 @@ if __name__ == "__main__":
     while True:
         try:
             # \001/\002 tell Readline the ANSI escapes have zero display width.
+            # \001 \033[36m \002  s01 >>  \001 \033[0m \002
+            #  │      │        │              │      │
+            #  │      │        │              │      └─ SGR 重置：恢复默认颜色
+            #  │      │        │              └──────── 非打印区开始标记
+            #  │      │        └─────────────────────── 非打印区结束标记
+            #  │      └──────────────────────────────── ANSI 转义序列 ESC[36m = 青色前景
+            #  └─────────────────────────────────────── 非打印区开始标记
             query = input("\001\033[36m\002s01 >> \001\033[0m\002")
         except (EOFError, KeyboardInterrupt):
             break

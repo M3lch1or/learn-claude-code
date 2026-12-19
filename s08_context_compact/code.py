@@ -60,7 +60,7 @@ load_dotenv(override=True)
 if os.getenv("ANTHROPIC_BASE_URL"):
     os.environ.pop("ANTHROPIC_AUTH_TOKEN", None)
 
-WORKDIR = Path.cwd()
+WORKDIR = Path(__file__).resolve().parent.parent if __name__ == "__main__" else Path.cwd()
 TRANSCRIPT_DIR = WORKDIR / ".transcripts"
 TOOL_RESULTS_DIR = WORKDIR / ".task_outputs" / "tool-results"
 client = Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"))
@@ -550,6 +550,13 @@ def agent_loop(messages: list, active_request: str):
                 reactive_retries += 1
                 continue
             raise
+
+        # prepare() 估算超限 ──> compact_history（计划内，下狠手）
+        #         │
+        #         └─ 估算没超 ──> 发请求 ──> API 返回 prompt_too_long
+        #                                    │
+        #                                    └─> reactive_compact（计划外，留 5 条）
+
 
         messages.append({"role": "assistant", "content": response.content})
         tool_calls = [
